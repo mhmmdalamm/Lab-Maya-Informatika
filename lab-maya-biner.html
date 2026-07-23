@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Lab Maya Informatika — Sistem Bilangan Biner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#080C16;
+  --panel:#121A2E;
+  --panel-soft:#0E1526;
+  --panel-alt:#182238;
+  --border:#28324A;
+  --accent:#00E5C7;
+  --accent-soft:rgba(0,229,199,.14);
+  --accent-dim:#0A5F55;
+  --amber:#FFB020;
+  --text:#EAF2FA;
+  --muted:#8496B8;
+  --danger:#FF5C7A;
+  --success:#3DDC84;
+  --font-d:'JetBrains Mono', monospace;
+  --font-b:'Inter', sans-serif;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;background:var(--bg-deep);overflow:hidden;font-family:var(--font-b);}
+#viewport{width:100vw;height:100vh;display:flex;align-items:center;justify-content:center;overflow:hidden;background:
+  radial-gradient(circle at 15% 10%, rgba(0,229,199,.08), transparent 40%),
+  radial-gradient(circle at 90% 90%, rgba(255,176,32,.06), transparent 40%),
+  var(--bg-deep);}
+#stage{width:1920px;height:1080px;flex-shrink:0;position:relative;transform-origin:center center;
+  background:
+    repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(255,255,255,.015) 39px),
+    repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(255,255,255,.015) 39px),
+    var(--panel-soft);
+  display:flex;flex-direction:column;color:var(--text);border:1px solid var(--border);}
+
+/* ---------- TOPBAR ---------- */
+.topbar{height:86px;flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;
+  padding:0 34px;border-bottom:1px solid var(--border);background:linear-gradient(180deg, rgba(255,255,255,.03), transparent);}
+.brand{display:flex;align-items:center;gap:16px;}
+.brand-mini{display:flex;gap:4px;padding:8px;background:var(--panel);border:1px solid var(--border);border-radius:8px;}
+.brand-mini .led{width:9px;height:16px;border-radius:2px;background:#1c2740;transition:background .25s, box-shadow .25s;}
+.brand-mini .led.on{background:var(--accent);box-shadow:0 0 8px var(--accent);}
+.brand-text h1{font-family:var(--font-d);font-size:21px;margin:0;letter-spacing:.3px;font-weight:700;}
+.brand-text .tag{display:flex;gap:8px;margin-top:4px;}
+.chip{font-size:11px;font-family:var(--font-d);padding:2px 9px;border-radius:20px;border:1px solid var(--border);color:var(--muted);}
+.chip.accent{color:var(--accent);border-color:var(--accent-dim);background:var(--accent-soft);}
+
+.tabs{display:flex;gap:6px;background:var(--panel);padding:6px;border-radius:12px;border:1px solid var(--border);}
+.tab-btn{font-family:var(--font-b);font-weight:600;font-size:15px;color:var(--muted);background:transparent;border:none;
+  padding:10px 20px;border-radius:8px;cursor:pointer;transition:all .18s;}
+.tab-btn:hover{color:var(--text);background:var(--panel-alt);}
+.tab-btn.active{color:#03130F;background:var(--accent);box-shadow:0 0 16px rgba(0,229,199,.35);}
+
+.topActions{display:flex;align-items:center;gap:10px;}
+.iconBtn{width:42px;height:42px;border-radius:10px;background:var(--panel);border:1px solid var(--border);color:var(--text);
+  cursor:pointer;font-size:17px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.iconBtn:hover{background:var(--panel-alt);border-color:var(--accent-dim);}
+.resetBtn{font-family:var(--font-b);font-weight:700;font-size:14px;color:#2A0E14;background:var(--danger);border:none;
+  padding:0 18px;height:42px;border-radius:10px;cursor:pointer;display:flex;align-items:center;gap:8px;transition:.15s;}
+.resetBtn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.profileChip{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:30px;
+  padding:5px 16px 5px 6px;cursor:pointer;transition:.15s;}
+.profileChip:hover{border-color:var(--accent-dim);background:var(--panel-alt);}
+.profileChip img, .profileChip .avatarDefault{width:32px;height:32px;border-radius:50%;object-fit:cover;background:var(--accent-dim);}
+.avatarDefault{display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:15px;}
+.profileChip .pname{font-size:14px;font-weight:600;}
+
+/* ---------- MAIN ---------- */
+.content{flex:1 1 auto;padding:26px 34px;overflow:hidden;position:relative;}
+.panel{display:none;height:100%;}
+.panel.active{display:flex;flex-direction:column;gap:14px;animation:fadein .25s ease;}
+@keyframes fadein{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+
+.panel h2{font-family:var(--font-d);font-size:24px;margin:0 0 2px 0;display:flex;align-items:center;gap:10px;}
+.panel .subtitle{color:var(--muted);font-size:14px;margin:0 0 6px 0;}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px 22px;}
+.card h3{margin:0 0 10px 0;font-size:16px;font-family:var(--font-d);color:var(--accent);display:flex;align-items:center;gap:8px;}
+.card p, .card li{font-size:14.5px;line-height:1.6;color:#D3DEEC;margin:0 0 8px 0;}
+
+/* ---- TEORI ---- */
+#tab-teori .grid{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;flex:1;min-height:0;}
+#tab-teori .col{display:flex;flex-direction:column;gap:14px;min-height:0;}
+.placevalue{display:flex;gap:6px;margin:12px 0;}
+.pv-cell{flex:1;text-align:center;background:var(--panel-alt);border:1px solid var(--border);border-radius:8px;padding:8px 4px;}
+.pv-cell .pv-num{font-family:var(--font-d);font-weight:700;color:var(--amber);font-size:15px;}
+.pv-cell .pv-exp{font-size:10.5px;color:var(--muted);}
+.example-byte{display:flex;gap:6px;margin-top:10px;}
+.example-byte .bit{flex:1;text-align:center;font-family:var(--font-d);font-weight:800;font-size:18px;border-radius:8px;padding:10px 0;
+  background:#0d1424;border:1px solid var(--border);}
+.example-byte .bit.on{color:#03130F;background:var(--accent);}
+.fact{background:linear-gradient(135deg, rgba(255,176,32,.12), transparent);border:1px solid #4A3A15;border-radius:14px;padding:16px 20px;}
+.fact h3{color:var(--amber);}
+
+/* ---- PROSEDUR ---- */
+#tab-prosedur .grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;flex:1;min-height:0;}
+.steps{list-style:none;margin:8px 0;padding:0;counter-reset:step;}
+.steps li{counter-increment:step;position:relative;padding:8px 0 8px 40px;font-size:14.5px;line-height:1.5;color:#D3DEEC;}
+.steps li::before{content:counter(step);position:absolute;left:0;top:6px;width:26px;height:26px;border-radius:50%;
+  background:var(--accent-soft);border:1px solid var(--accent-dim);color:var(--accent);font-family:var(--font-d);font-weight:700;
+  font-size:13px;display:flex;align-items:center;justify-content:center;}
+.example-box{margin-top:6px;background:var(--panel-alt);border:1px dashed var(--border);border-radius:10px;padding:12px 16px;
+  font-family:var(--font-d);font-size:13.5px;color:var(--accent);line-height:1.7;}
+
+/* ---- SIMULASI ---- */
+#tab-simulasi .simGrid{display:grid;grid-template-columns:1.3fr .95fr;gap:18px;flex:1;min-height:0;}
+.modeRow{display:flex;gap:10px;margin-bottom:6px;}
+.modeBtn{font-family:var(--font-b);font-weight:600;font-size:13.5px;padding:9px 16px;border-radius:20px;border:1px solid var(--border);
+  background:var(--panel-alt);color:var(--muted);cursor:pointer;transition:.15s;}
+.modeBtn.active{background:var(--accent);color:#03130F;border-color:var(--accent);}
+.ledRegister{display:flex;gap:10px;justify-content:center;margin:18px 0 10px 0;}
+.ledCol{display:flex;flex-direction:column;align-items:center;gap:8px;}
+.ledCol .posLabel{font-family:var(--font-d);font-size:12px;color:var(--muted);}
+.led{width:78px;height:78px;border-radius:16px;background:#0d1424;border:2px solid var(--border);cursor:pointer;
+  display:flex;align-items:center;justify-content:center;font-family:var(--font-d);font-size:26px;font-weight:800;color:#3A4A66;
+  transition:all .15s;user-select:none;}
+.led.on{background:radial-gradient(circle at 35% 30%, #6dfff0, var(--accent));color:#03130F;box-shadow:0 0 26px rgba(0,229,199,.55);
+  border-color:var(--accent);}
+.led.disabled{cursor:not-allowed;opacity:.55;}
+.resultRow{display:flex;align-items:center;justify-content:center;gap:22px;margin-top:8px;}
+.resultBox{background:var(--panel-alt);border:1px solid var(--border);border-radius:14px;padding:14px 30px;text-align:center;}
+.resultBox .lbl{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;}
+.resultBox .val{font-family:var(--font-d);font-size:34px;font-weight:800;color:var(--accent);transition:transform .15s;}
+.formula{text-align:center;font-family:var(--font-d);font-size:13px;color:var(--muted);margin-top:10px;min-height:18px;}
+.d2bRow{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;}
+.d2bRow input{width:110px;background:var(--panel-alt);border:1px solid var(--border);color:var(--text);border-radius:8px;
+  padding:10px 12px;font-family:var(--font-d);font-size:16px;text-align:center;}
+.d2bRow input:focus{outline:none;border-color:var(--accent);}
+.primaryBtn{font-family:var(--font-b);font-weight:700;font-size:14px;background:var(--accent);color:#03130F;border:none;
+  padding:10px 20px;border-radius:8px;cursor:pointer;transition:.15s;}
+.primaryBtn:hover{filter:brightness(1.07);transform:translateY(-1px);}
+.consolePanel{background:#060A14;border:1px solid var(--border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;min-height:0;}
+.consolePanel h3{margin:0 0 10px 0;color:var(--amber);font-family:var(--font-d);font-size:14px;display:flex;gap:8px;align-items:center;}
+.consoleLog{flex:1;overflow:hidden;font-family:var(--font-d);font-size:13px;line-height:1.85;color:#8FF7E6;}
+.consoleLog .muted-line{color:var(--muted);}
+
+/* ---- LKPD ---- */
+#tab-lkpd .lkpdHead{display:flex;justify-content:space-between;align-items:center;}
+#tab-lkpd .scoreBox{font-family:var(--font-d);font-weight:700;color:var(--amber);background:var(--panel-alt);
+  border:1px solid var(--border);padding:8px 16px;border-radius:10px;}
+.qList{flex:1;overflow:hidden;display:flex;flex-direction:column;gap:9px;}
+.qRow{display:grid;grid-template-columns:38px 1fr 190px 130px 150px;align-items:center;gap:14px;
+  background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:11px 16px;}
+.qRow .qnum{font-family:var(--font-d);color:var(--accent);font-weight:800;text-align:center;}
+.qRow .qtext{font-size:14.5px;color:#D3DEEC;}
+.qRow input{background:var(--panel-alt);border:1px solid var(--border);color:var(--text);border-radius:8px;
+  padding:9px 10px;font-family:var(--font-d);font-size:14px;text-align:center;width:100%;}
+.qRow input:focus{outline:none;border-color:var(--accent);}
+.checkBtn{font-family:var(--font-b);font-weight:700;font-size:13px;background:var(--panel-alt);color:var(--text);
+  border:1px solid var(--border);padding:9px 10px;border-radius:8px;cursor:pointer;}
+.checkBtn:hover{border-color:var(--accent);}
+.feedback{font-size:13px;font-weight:700;font-family:var(--font-d);}
+.feedback.correct{color:var(--success);}
+.feedback.wrong{color:var(--danger);}
+
+/* ---- PENGEMBANG ---- */
+#tab-pengembang .devGrid{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+.metaList{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.metaList li{background:var(--panel-alt);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font-size:13.5px;}
+.metaList b{display:block;color:var(--accent);font-family:var(--font-d);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+
+/* ---------- FOOTER ---------- */
+.statusbar{flex:0 0 auto;height:34px;border-top:1px solid var(--border);display:flex;align-items:center;
+  padding:0 34px;font-size:12.5px;color:var(--muted);font-family:var(--font-d);gap:8px;background:rgba(255,255,255,.015);}
+.statusbar .dot{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 8px var(--accent);}
+
+/* ---------- MODAL ---------- */
+.modalOverlay{position:absolute;inset:0;background:rgba(3,6,14,.72);display:none;align-items:center;justify-content:center;z-index:50;}
+.modalOverlay.show{display:flex;}
+.modalCard{width:460px;background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:28px 30px;box-shadow:0 20px 60px rgba(0,0,0,.5);}
+.modalCard h3{margin:0 0 18px 0;font-family:var(--font-d);font-size:19px;display:flex;align-items:center;gap:10px;}
+.avatarEdit{display:flex;align-items:center;gap:16px;margin-bottom:18px;}
+.avatarEdit .preview{width:74px;height:74px;border-radius:50%;background:var(--panel-alt);border:2px solid var(--border);
+  object-fit:cover;display:flex;align-items:center;justify-content:center;color:var(--accent);font-size:30px;}
+.fileBtn{font-family:var(--font-b);font-size:13px;font-weight:600;background:var(--panel-alt);border:1px solid var(--border);
+  color:var(--text);padding:8px 14px;border-radius:8px;cursor:pointer;}
+.formField{margin-bottom:14px;}
+.formField label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;letter-spacing:.3px;}
+.formField input{width:100%;background:var(--panel-alt);border:1px solid var(--border);color:var(--text);border-radius:9px;
+  padding:11px 13px;font-size:14.5px;font-family:var(--font-b);}
+.formField input:focus{outline:none;border-color:var(--accent);}
+.formField .hint{font-size:11px;color:var(--muted);margin-top:5px;}
+.modalActions{display:flex;justify-content:flex-end;gap:10px;margin-top:8px;}
+.ghostBtn{font-family:var(--font-b);font-weight:600;font-size:14px;background:transparent;border:1px solid var(--border);
+  color:var(--muted);padding:10px 18px;border-radius:9px;cursor:pointer;}
+.ghostBtn:hover{color:var(--text);}
+</style>
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mini" id="miniLeds"></div>
+        <div class="brand-text">
+          <h1>Lab Maya · Sistem Bilangan Biner</h1>
+          <div class="tag">
+            <span class="chip accent">Informatika</span>
+            <span class="chip">Fase D · SMP</span>
+            <span class="chip">Elemen: Sistem Komputer</span>
+          </div>
+        </div>
+      </div>
+
+      <nav class="tabs" id="tabNav">
+        <button class="tab-btn active" data-tab="teori">Teori</button>
+        <button class="tab-btn" data-tab="prosedur">Prosedur</button>
+        <button class="tab-btn" data-tab="simulasi">Simulasi</button>
+        <button class="tab-btn" data-tab="lkpd">LKPD</button>
+        <button class="tab-btn" data-tab="pengembang">Pengembang</button>
+      </nav>
+
+      <div class="topActions">
+        <button class="resetBtn" id="resetBtn">⟲ Reset</button>
+        <button class="iconBtn" id="soundBtn" title="Aktif/nonaktifkan suara">🔊</button>
+        <div class="profileChip" id="profileChip">
+          <div class="avatarDefault" id="avatarWrap">🙂</div>
+          <span class="pname" id="pname">Siswa</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- MAIN CONTENT -->
+    <main class="content">
+
+      <!-- TEORI -->
+      <section id="tab-teori" class="panel active">
+        <h2>📘 Teori — Apa itu Bilangan Biner?</h2>
+        <p class="subtitle">Dasar representasi data dalam sistem komputer</p>
+        <div class="grid">
+          <div class="col">
+            <div class="card">
+              <h3>⚡ Mengapa Komputer Memakai Biner?</h3>
+              <p>Komponen elektronik di dalam komputer (transistor) hanya mengenali dua kondisi listrik: <b>ada arus</b> dan <b>tidak ada arus</b>. Karena itu, komputer merepresentasikan segala data — teks, gambar, suara — menggunakan sistem bilangan berbasis 2, yaitu <b>bilangan biner</b>, yang hanya terdiri dari angka 0 dan 1.</p>
+              <p>Setiap angka 0 atau 1 disebut <b>bit</b> (binary digit). Kumpulan 8 bit disebut <b>1 byte</b>, satuan dasar penyimpanan data.</p>
+            </div>
+            <div class="card">
+              <h3>🔢 Biner vs Desimal</h3>
+              <p>Manusia terbiasa menggunakan sistem <b>desimal (basis 10)</b> dengan 10 angka (0–9). Komputer menggunakan sistem <b>biner (basis 2)</b> dengan hanya 2 angka (0–1). Nilai suatu bilangan biner ditentukan oleh <b>posisi</b> tiap bit, mirip seperti nilai tempat (satuan, puluhan, ratusan) pada bilangan desimal.</p>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card">
+              <h3>📍 Nilai Tempat dalam 1 Byte (8 bit)</h3>
+              <div class="placevalue">
+                <div class="pv-cell"><div class="pv-num">128</div><div class="pv-exp">2⁷</div></div>
+                <div class="pv-cell"><div class="pv-num">64</div><div class="pv-exp">2⁶</div></div>
+                <div class="pv-cell"><div class="pv-num">32</div><div class="pv-exp">2⁵</div></div>
+                <div class="pv-cell"><div class="pv-num">16</div><div class="pv-exp">2⁴</div></div>
+                <div class="pv-cell"><div class="pv-num">8</div><div class="pv-exp">2³</div></div>
+                <div class="pv-cell"><div class="pv-num">4</div><div class="pv-exp">2²</div></div>
+                <div class="pv-cell"><div class="pv-num">2</div><div class="pv-exp">2¹</div></div>
+                <div class="pv-cell"><div class="pv-num">1</div><div class="pv-exp">2⁰</div></div>
+              </div>
+              <p>Contoh: bilangan biner <b>01001101</b> bernilai:</p>
+              <div class="example-byte">
+                <div class="bit">0</div><div class="bit on">1</div><div class="bit">0</div><div class="bit on">1</div>
+                <div class="bit">0</div><div class="bit on">1</div><div class="bit">0</div><div class="bit on">1</div>
+              </div>
+              <p style="margin-top:8px;">= 64 + 8 + 4 + 1 = <b style="color:var(--accent)">77</b></p>
+            </div>
+            <div class="fact">
+              <h3>💡 Tahukah Kamu?</h3>
+              <p>Kode ASCII menggunakan 1 byte (8 bit) untuk merepresentasikan 1 karakter. Huruf "A" disimpan komputer sebagai <b>01000001</b> (65 dalam desimal)!</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROSEDUR -->
+      <section id="tab-prosedur" class="panel">
+        <h2>🧭 Prosedur Konversi Bilangan</h2>
+        <p class="subtitle">Langkah-langkah mengubah bilangan desimal ⇄ biner</p>
+        <div class="grid">
+          <div class="card">
+            <h3>➡️ Desimal ke Biner (metode bagi 2)</h3>
+            <ol class="steps">
+              <li>Bagi bilangan desimal dengan 2, catat <b>sisa pembagian</b> (0 atau 1).</li>
+              <li>Bagi <b>hasil bagi</b> tadi dengan 2 lagi, catat sisanya.</li>
+              <li>Ulangi langkah ini terus-menerus sampai hasil bagi menjadi 0.</li>
+              <li>Susun semua sisa pembagian mulai dari yang <b>terakhir ke yang pertama</b> (dari bawah ke atas).</li>
+            </ol>
+            <div class="example-box">
+Contoh: ubah 13 menjadi biner<br>
+13 ÷ 2 = 6 sisa 1<br>
+6 ÷ 2 = 3 sisa 0<br>
+3 ÷ 2 = 1 sisa 1<br>
+1 ÷ 2 = 0 sisa 1<br>
+Hasil (bawah→atas): <b>1101</b>
+            </div>
+          </div>
+          <div class="card">
+            <h3>⬅️ Biner ke Desimal (metode nilai tempat)</h3>
+            <ol class="steps">
+              <li>Tuliskan nilai tempat setiap posisi bit: 128, 64, 32, 16, 8, 4, 2, 1.</li>
+              <li>Kalikan setiap bit (0 atau 1) dengan nilai tempatnya masing-masing.</li>
+              <li>Jumlahkan seluruh hasil perkalian tersebut.</li>
+              <li>Hasil penjumlahan itulah nilai desimalnya.</li>
+            </ol>
+            <div class="example-box">
+Contoh: ubah 01001101 menjadi desimal<br>
+0×128 + 1×64 + 0×32 + 0×16 + 1×8 + 1×4 + 0×2 + 1×1<br>
+= 64 + 8 + 4 + 1<br>
+= <b>77</b>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIMULASI -->
+      <section id="tab-simulasi" class="panel">
+        <h2>🧪 Simulasi Konversi Biner</h2>
+        <p class="subtitle">Klik lampu bit, atau masukkan angka desimal untuk melihat proses konversi</p>
+        <div class="simGrid">
+          <div class="card" style="display:flex;flex-direction:column;">
+            <div class="modeRow">
+              <button class="modeBtn active" id="modeB2D">🔢 Mode Biner → Desimal</button>
+              <button class="modeBtn" id="modeD2B">🔁 Mode Desimal → Biner</button>
+            </div>
+            <div class="ledRegister" id="ledRegister"></div>
+            <div class="formula" id="formulaLine"></div>
+            <div class="resultRow">
+              <div class="resultBox">
+                <div class="lbl">Nilai Desimal</div>
+                <div class="val" id="decimalVal">0</div>
+              </div>
+              <div class="resultBox">
+                <div class="lbl">Nilai Biner (8 bit)</div>
+                <div class="val" id="binaryVal" style="font-size:24px;">00000000</div>
+              </div>
+            </div>
+            <div class="d2bRow" id="d2bControls" style="display:none;">
+              <input type="number" id="decimalInput" min="0" max="255" placeholder="0–255">
+              <button class="primaryBtn" id="convertBtn">Ubah ke Biner ▶</button>
+            </div>
+          </div>
+          <div class="consolePanel">
+            <h3>🖥️ Log Proses</h3>
+            <div class="consoleLog" id="consoleLog"><span class="muted-line">Menunggu aksi... klik lampu bit atau coba mode konversi desimal.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LKPD -->
+      <section id="tab-lkpd" class="panel">
+        <div class="lkpdHead">
+          <div>
+            <h2>📝 LKPD — Lembar Kerja Peserta Didik</h2>
+            <p class="subtitle">Kerjakan soal konversi bilangan berikut, lalu klik "Periksa"</p>
+          </div>
+          <div class="scoreBox" id="scoreBox">Skor: 0/5</div>
+        </div>
+        <div class="qList" id="qList"></div>
+      </section>
+
+      <!-- PENGEMBANG -->
+      <section id="tab-pengembang" class="panel">
+        <h2>👨‍💻 Tentang Lab Maya Ini</h2>
+        <p class="subtitle">Informasi pengembangan &amp; metadata pembelajaran</p>
+        <div class="devGrid">
+          <div class="card">
+            <h3>📋 Informasi Lab</h3>
+            <ul class="metaList">
+              <li><b>Mata Pelajaran</b>Informatika</li>
+              <li><b>Fase / Jenjang</b>Fase D (Kelas 7–9 SMP)</li>
+              <li><b>Elemen CP</b>Sistem Komputer</li>
+              <li><b>Topik</b>Representasi Bilangan Biner</li>
+              <li><b>Versi</b>1.0</li>
+              <li><b>Format</b>Lab Maya Interaktif (HTML5)</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>🎯 Tujuan Pembelajaran</h3>
+            <p>Peserta didik mampu menjelaskan cara komputer merepresentasikan data dalam bentuk bilangan biner, serta mampu melakukan konversi bilangan desimal ke biner dan sebaliknya secara manual maupun dengan bantuan simulasi interaktif.</p>
+            <h3 style="margin-top:14px;">🛠️ Fitur Lab</h3>
+            <p>Tab Teori &amp; Prosedur sebagai materi ajar, Tab Simulasi sebagai alat eksplorasi interaktif dengan efek suara, dan Tab LKPD sebagai evaluasi mandiri dengan penilaian otomatis.</p>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <footer class="statusbar">
+      <span class="dot"></span>
+      <span id="footerHint">Pelajari konsep dasar bilangan biner pada tab ini.</span>
+    </footer>
+  </div>
+</div>
+
+<!-- PROFILE MODAL -->
+<div class="modalOverlay" id="profileModal">
+  <div class="modalCard">
+    <h3>👤 Profil Siswa</h3>
+    <div class="avatarEdit">
+      <div class="preview" id="modalAvatarPreview">🙂</div>
+      <div>
+        <input type="file" id="photoInput" accept="image/*" style="display:none;">
+        <button class="fileBtn" id="photoBtn">Ganti Foto</button>
+      </div>
+    </div>
+    <div class="formField">
+      <label>Nama</label>
+      <input type="text" id="nameInput" placeholder="Masukkan nama kamu">
+    </div>
+    <div class="formField">
+      <label>Akun Gmail</label>
+      <input type="email" id="emailInput" placeholder="nama@gmail.com">
+      <div class="hint">Hanya untuk ditampilkan di profil lab ini, bukan proses login sungguhan.</div>
+    </div>
+    <div class="modalActions">
+      <button class="ghostBtn" id="cancelProfile">Batal</button>
+      <button class="primaryBtn" id="saveProfile">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= SCALING ================= */
+const stage = document.getElementById('stage');
+function scaleStage(){
+  const s = Math.min(window.innerWidth/1920, window.innerHeight/1080);
+  stage.style.transform = `scale(${s})`;
+}
+window.addEventListener('resize', scaleStage);
+scaleStage();
+
+/* ================= SOUND ================= */
+let audioCtx = null;
+let soundOn = true;
+function ensureCtx(){ if(!audioCtx) audioCtx = new (window.AudioContext||window.webkitAudioContext)(); return audioCtx; }
+function beep(freq=440, dur=0.09, type='sine', vol=0.16, delay=0){
+  if(!soundOn) return;
+  const ctx = ensureCtx();
+  const t0 = ctx.currentTime + delay;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+  gain.gain.setValueAtTime(vol, t0);
+  gain.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+  osc.connect(gain); gain.connect(ctx.destination);
+  osc.start(t0); osc.stop(t0+dur);
+}
+function sTab(){ beep(520,0.07,'sine',0.12); }
+function sBit(i,on){ beep(300+i*45, 0.09, on?'triangle':'sine', 0.14); }
+function sReset(){ beep(500,0.12,'sawtooth',0.12); beep(260,0.18,'sawtooth',0.10,0.1); }
+function sCorrect(){ beep(660,0.08,'sine',0.16); beep(880,0.12,'sine',0.16,0.09); }
+function sWrong(){ beep(180,0.22,'square',0.12); }
+function sChime(){ beep(740,0.1,'sine',0.14); beep(990,0.14,'sine',0.13,0.08); }
+
+document.getElementById('soundBtn').addEventListener('click', (e)=>{
+  soundOn = !soundOn;
+  e.currentTarget.textContent = soundOn ? '🔊' : '🔇';
+});
+
+/* ================= MINI HEADER LEDS (decorative signature) ================= */
+const miniLeds = document.getElementById('miniLeds');
+let miniVal = 0;
+for(let i=0;i<4;i++){ const d=document.createElement('div'); d.className='led'.replace('led','led'); miniLeds.appendChild(d);} 
+miniLeds.innerHTML='';
+for(let i=0;i<4;i++){ const d=document.createElement('div'); d.className='led'; miniLeds.appendChild(d);}
+function renderMini(){
+  const bin = miniVal.toString(2).padStart(4,'0');
+  [...miniLeds.children].forEach((el,i)=> el.classList.toggle('on', bin[i]==='1'));
+}
+setInterval(()=>{ miniVal = (miniVal+1)%16; renderMini(); }, 650);
+renderMini();
+
+/* ================= TABS ================= */
+const tabBtns = document.querySelectorAll('.tab-btn');
+const panels = document.querySelectorAll('.panel');
+const footerHint = document.getElementById('footerHint');
+const hints = {
+  teori:'Pelajari konsep dasar bilangan biner pada tab ini.',
+  prosedur:'Ikuti langkah bernomor untuk berlatih konversi manual.',
+  simulasi:'Klik lampu bit untuk mengubah 0/1, atau coba mode konversi desimal.',
+  lkpd:'Isi jawaban lalu klik "Periksa" untuk mendapat skor otomatis.',
+  pengembang:'Informasi umum tentang lab maya ini.'
+};
+tabBtns.forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    tabBtns.forEach(b=>b.classList.remove('active'));
+    panels.forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-'+btn.dataset.tab).classList.add('active');
+    footerHint.textContent = hints[btn.dataset.tab];
+    sTab();
+  });
+});
+
+/* ================= SIMULATOR ================= */
+const positions = [128,64,32,16,8,4,2,1];
+let bits = new Array(8).fill(0);
+let mode = 'b2d';
+const ledRegister = document.getElementById('ledRegister');
+const decimalVal = document.getElementById('decimalVal');
+const binaryVal = document.getElementById('binaryVal');
+const formulaLine = document.getElementById('formulaLine');
+const consoleLog = document.getElementById('consoleLog');
+const d2bControls = document.getElementById('d2bControls');
+
+function buildLeds(){
+  ledRegister.innerHTML='';
+  positions.forEach((p,i)=>{
+    const col = document.createElement('div'); col.className='ledCol';
+    const label = document.createElement('div'); label.className='posLabel'; label.textContent = p;
+    const led = document.createElement('div'); led.className='led'; led.dataset.i=i; led.textContent='0';
+    led.addEventListener('click', ()=>{
+      if(mode!=='b2d') return;
+      bits[i] = bits[i]?0:1;
+      sBit(i, bits[i]===1);
+      renderSim();
+    });
+    col.appendChild(label); col.appendChild(led);
+    ledRegister.appendChild(col);
+  });
+}
+buildLeds();
+
+function renderSim(){
+  const leds = ledRegister.querySelectorAll('.led');
+  leds.forEach((el,i)=>{
+    el.classList.toggle('on', bits[i]===1);
+    el.textContent = bits[i];
+    el.classList.toggle('disabled', mode!=='b2d');
+  });
+  const total = bits.reduce((s,b,i)=> s + b*positions[i], 0);
+  decimalVal.textContent = total;
+  decimalVal.style.transform='scale(1.12)';
+  setTimeout(()=>decimalVal.style.transform='scale(1)',120);
+  binaryVal.textContent = bits.join('');
+  const parts = bits.map((b,i)=> b===1 ? `${b}×${positions[i]}` : null).filter(Boolean);
+  formulaLine.textContent = parts.length ? parts.join(' + ') + ' = ' + total : '(semua bit bernilai 0)';
+}
+renderSim();
+
+document.getElementById('modeB2D').addEventListener('click', ()=>{
+  mode='b2d';
+  document.getElementById('modeB2D').classList.add('active');
+  document.getElementById('modeD2B').classList.remove('active');
+  d2bControls.style.display='none';
+  sTab(); renderSim();
+});
+document.getElementById('modeD2B').addEventListener('click', ()=>{
+  mode='d2b';
+  document.getElementById('modeD2B').classList.add('active');
+  document.getElementById('modeB2D').classList.remove('active');
+  d2bControls.style.display='flex';
+  sTab(); renderSim();
+});
+
+document.getElementById('convertBtn').addEventListener('click', ()=>{
+  let num = parseInt(document.getElementById('decimalInput').value, 10);
+  if(isNaN(num) || num<0) num=0;
+  if(num>255) num=255;
+  runDecimalToBinary(num);
+});
+
+function runDecimalToBinary(num){
+  consoleLog.innerHTML='';
+  bits = new Array(8).fill(0);
+  renderSim();
+  let n = num;
+  const steps = [];
+  if(n===0){ steps.push(`0 ÷ 2 = 0 sisa 0`); }
+  while(n>0){
+    const sisa = n%2; const hasil = Math.floor(n/2);
+    steps.push(`${n} ÷ 2 = ${hasil} sisa ${sisa}`);
+    n = hasil;
+  }
+  let binStr = steps.map(s=>s.split('sisa ')[1]).reverse().join('').padStart(8,'0').slice(-8);
+
+  steps.forEach((line, idx)=>{
+    setTimeout(()=>{
+      const p = document.createElement('div'); p.textContent = '› '+line;
+      consoleLog.appendChild(p);
+      beep(400+idx*30, 0.06, 'sine', 0.1);
+    }, idx*380);
+  });
+
+  const finalDelay = steps.length*380 + 200;
+  setTimeout(()=>{
+    const p = document.createElement('div'); p.innerHTML = `<span class="muted-line">Susun sisa dari bawah ke atas →</span> <b>${binStr}</b>`;
+    consoleLog.appendChild(p);
+  }, finalDelay);
+
+  [...binStr].forEach((b, i)=>{
+    setTimeout(()=>{
+      bits[i] = parseInt(b,10);
+      sBit(i, bits[i]===1);
+      renderSim();
+    }, finalDelay + 250 + i*160);
+  });
+}
+
+/* ================= LKPD ================= */
+const questions = [
+  {id:1, type:'toBinary', prompt:'Ubah bilangan desimal 5 menjadi biner (8 bit).', answer:'00000101'},
+  {id:2, type:'toBinary', prompt:'Ubah bilangan desimal 18 menjadi biner (8 bit).', answer:'00010010'},
+  {id:3, type:'toDecimal', prompt:'Ubah bilangan biner 00100110 menjadi desimal.', answer:38},
+  {id:4, type:'toDecimal', prompt:'Ubah bilangan biner 01111111 menjadi desimal.', answer:127},
+  {id:5, type:'toBinary', prompt:'Ubah bilangan desimal 100 menjadi biner (8 bit).', answer:'01100100'},
+];
+let score = 0;
+const qList = document.getElementById('qList');
+const scoreBox = document.getElementById('scoreBox');
+
+function buildLKPD(){
+  qList.innerHTML='';
+  questions.forEach(q=>{
+    q.solved=false;
+    const row = document.createElement('div'); row.className='qRow';
+    row.innerHTML = `
+      <div class="qnum">${q.id}</div>
+      <div class="qtext">${q.prompt}</div>
+      <input type="text" id="ans-${q.id}" placeholder="${q.type==='toBinary'?'cth: 00001010':'cth: 77'}">
+      <button class="checkBtn" data-id="${q.id}">Periksa ✔</button>
+      <div class="feedback" id="fb-${q.id}"></div>
+    `;
+    qList.appendChild(row);
+  });
+  qList.querySelectorAll('.checkBtn').forEach(btn=>{
+    btn.addEventListener('click', ()=> checkAnswer(parseInt(btn.dataset.id,10)));
+  });
+}
+buildLKPD();
+
+function checkAnswer(id){
+  const q = questions.find(q=>q.id===id);
+  const inputEl = document.getElementById('ans-'+id);
+  const fb = document.getElementById('fb-'+id);
+  const raw = inputEl.value.trim();
+  let correct=false;
+  if(q.type==='toBinary'){ correct = raw.replace(/\s/g,'') === q.answer; }
+  else { correct = parseInt(raw,10) === q.answer; }
+  if(correct){
+    fb.textContent='✓ Benar!'; fb.className='feedback correct';
+    sCorrect();
+    if(!q.solved){ q.solved=true; score++; updateScore(); }
+  } else {
+    fb.textContent='✗ Coba lagi'; fb.className='feedback wrong';
+    sWrong();
+  }
+}
+function updateScore(){ scoreBox.textContent = `Skor: ${score}/${questions.length}`; }
+
+/* ================= GLOBAL RESET ================= */
+document.getElementById('resetBtn').addEventListener('click', ()=>{
+  sReset();
+  bits = new Array(8).fill(0);
+  mode='b2d';
+  document.getElementById('modeB2D').classList.add('active');
+  document.getElementById('modeD2B').classList.remove('active');
+  d2bControls.style.display='none';
+  document.getElementById('decimalInput').value='';
+  consoleLog.innerHTML='<span class="muted-line">Menunggu aksi... klik lampu bit atau coba mode konversi desimal.</span>';
+  renderSim();
+
+  score=0; updateScore();
+  questions.forEach(q=>{
+    q.solved=false;
+    document.getElementById('ans-'+q.id).value='';
+    const fb=document.getElementById('fb-'+q.id); fb.textContent=''; fb.className='feedback';
+  });
+});
+
+/* ================= PROFILE MODAL ================= */
+const profile = {name:'Siswa', email:'', photo:null};
+let temp = {name:'Siswa', email:'', photo:null};
+const modal = document.getElementById('profileModal');
+const avatarWrap = document.getElementById('avatarWrap');
+const pname = document.getElementById('pname');
+const modalAvatarPreview = document.getElementById('modalAvatarPreview');
+const nameInput = document.getElementById('nameInput');
+const emailInput = document.getElementById('emailInput');
+const photoInput = document.getElementById('photoInput');
+
+document.getElementById('profileChip').addEventListener('click', ()=>{
+  temp = {...profile};
+  nameInput.value = profile.name;
+  emailInput.value = profile.email;
+  modalAvatarPreview.innerHTML = profile.photo ? `<img src="${profile.photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">` : '🙂';
+  modal.classList.add('show');
+  sTab();
+});
+document.getElementById('cancelProfile').addEventListener('click', ()=> modal.classList.remove('show'));
+document.getElementById('photoBtn').addEventListener('click', ()=> photoInput.click());
+photoInput.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    temp.photo = reader.result;
+    modalAvatarPreview.innerHTML = `<img src="${temp.photo}" style="width:100%;height:100%;border-radius:50%;object-fit:cover;">`;
+  };
+  reader.readAsDataURL(file);
+});
+document.getElementById('saveProfile').addEventListener('click', ()=>{
+  profile.name = nameInput.value.trim() || 'Siswa';
+  profile.email = emailInput.value.trim();
+  profile.photo = temp.photo;
+  pname.textContent = profile.name;
+  avatarWrap.innerHTML = profile.photo ? `<img src="${profile.photo}">` : '🙂';
+  modal.classList.remove('show');
+  sChime();
+});
+</script>
+</body>
+</html>
